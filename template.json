@@ -1,6 +1,6 @@
 {
   "$name": "AutoGPT Platform",
-  "$upstream": "Significant-Gravitas/AutoGPT @ autogpt-platform-beta-v0.11.3 (2026-11-15)",
+  "$upstream": "Significant-Gravitas/AutoGPT @ autogpt-platform-beta-v0.12.0 (2026-11-19)",
   "$license_note": "autogpt_platform/ is PolyForm Shield. Railway staff ruling 2026-08-08: fine to template while a self-hosted option exists; an owner takedown request unpublishes the template, no account strike. Business risk accepted.",
   "$topology_note": "5 services instead of upstream's 16. All ten backend processes run in one container as the same 8 per-service commands upstream compose runs, launched by boot/backend-boot.sh in one container (the `app` monolith deadlocks on Linux: fork-with-threads); every *_HOST defaults to localhost so colocation is zero-config, and the workspace volume (which multiple backend processes write) cannot be shared across Railway services anyway. clamav is skipped via CLAMAV_SERVICE_ENABLED=false (official flag, default true). falkordb/graphiti is skipped: rollout is gated on a LaunchDarkly flag self-host deploys never see.",
   "services": {
@@ -36,7 +36,7 @@
       "restartPolicy": "ALWAYS"
     },
     "backend": {
-      "image": "ghcr.io/hmseeb/autogpt-railway-backend:autogpt-platform-beta-v0.11.3",
+      "image": "ghcr.io/hmseeb/autogpt-railway-backend:autogpt-platform-beta-v0.12.0",
       "$note": "Overlay image: caddy muxes REST (8006) and websocket (8001) onto one $PORT because a Railway domain targets a single port and the template config rejects targetPort keys (memory: railway-template-config-limits). Boot runs prisma migrate deploy with retry (no init containers on Railway), then launches the 8 upstream service commands under a shell supervisor. Healthcheck /health is served by the REST app at root, NOT /api/health.",
       "variables": {
         "PORT": "8080",
@@ -70,6 +70,7 @@
         "CHAT_API_KEY": "",
         "$provider_note": "The copilot chat needs a SERVER-level model credential; per-user block credentials in the app's Settings do NOT feed it (the listing copy claimed they did until 2026-08-08). All four upstream routes are exposed as one credential each, and boot/backend-boot.sh derives the matching mode switch from whichever is filled. Do NOT put the switches (CHAT_USE_CLAUDE_CODE_SUBSCRIPTION, CHAT_USE_OPENROUTER, CHAT_USE_LOCAL) in this config: a template form cannot say 'and also set that other flag', so a hidden switch defaulting to off silently ignored a pasted Claude token. That is not theoretical - a deployer hit it on 2026-08-08 with the token set and got 'No API key configured'. An explicitly set switch still wins over the derived one, so odd combinations remain reachable. CLAUDE_CODE_REFRESH_TOKEN is deliberately NOT exposed: its only source is the deployer's own desktop keychain login, and sharing that pair across machines risks logging them out locally; a bare setup-token works without it (verified). All five are optional; with none set the platform deploys fine, boot prints which routes are available, and the chat returns upstream's explicit 'No API key configured' message.",
         "CLAMAV_SERVICE_ENABLED": "false",
+        "$TRUSTED_PROXIES_note": "0.12.0 replaced the frontend's TRUST_X_FORWARDED_FOR (and deprecated the backend's FORWARDED_ALLOW_IPS / TRUSTED_PROXY_COUNT) with TRUSTED_PROXIES. This template never set any of them, so nothing to migrate and it stays unset on both services: Railway publishes no fixed edge proxy range to list, and an entry that is not an IP/CIDR stops the server from starting. Backend behind caddy keeps uvicorn's default 127.0.0.1,::1 while it is unset.",
         "$ENCRYPTION_KEY_note": "hex alphabet because fernet needs base64 which secret() cannot emit; boot script derives the fernet key from the hex (SparkyFitness precedent for the alphabet arg)."
       },
       "volume": {
@@ -82,7 +83,7 @@
       "restartPolicy": "ALWAYS"
     },
     "frontend": {
-      "image": "ghcr.io/hmseeb/autogpt-railway-frontend:autogpt-platform-beta-v0.11.3",
+      "image": "ghcr.io/hmseeb/autogpt-railway-frontend:autogpt-platform-beta-v0.12.0",
       "$note": "Overlay image: sentinel URLs baked into the Next.js client bundle at CI build get sed-rewritten to these runtime values at boot. Better Auth is embedded in this server and talks to postgres directly; its tables live in the platform schema created by backend migrations, so first boot may 500 on auth routes until backend migrations finish - restart policy rides it out.",
       "variables": {
         "PORT": "3000",
@@ -115,6 +116,6 @@
     "url": "https://railway.com/deploy/autogpt-platform",
     "sourceProjectId": "7b44aad8-d23a-4d95-b744-ef9cbff695dd",
     "publishedAt": "2026-08-08",
-    "images": "ghcr.io/hmseeb/autogpt-railway-{backend,frontend}:autogpt-platform-beta-v0.11.3"
+    "images": "ghcr.io/hmseeb/autogpt-railway-{backend,frontend}:autogpt-platform-beta-v0.12.0"
   }
 }
