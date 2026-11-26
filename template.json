@@ -116,6 +116,7 @@
     "url": "https://railway.com/deploy/autogpt-platform",
     "sourceProjectId": "7b44aad8-d23a-4d95-b744-ef9cbff695dd",
     "publishedAt": "2026-08-08",
-    "images": "ghcr.io/hmseeb/autogpt-railway-{backend,frontend}:autogpt-platform-beta-v0.12.0"
+    "images": "ghcr.io/hmseeb/autogpt-railway-{backend,frontend}:autogpt-platform-beta-v0.12.0",
+    "$config_update_note": "templateUpsertConfig returns Not Authorized on this template (it came from templateGenerate). Config updates go through templateChangeSetStage(templateId, patch:{config:<full serializedConfig>}, merge:true) + templateChangeSetApply on the internal endpoint; v0.12.0 shipped that way 2026-11-26, readback identical."
   }
 }
