@@ -11,7 +11,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/hmseeb/autogpt-railway-frontend:autogpt-platform-beta-v0.12.0"
+        "image": "ghcr.io/hmseeb/autogpt-railway-frontend:autogpt-platform-beta-v0.12.2"
       },
       "variables": {
         "PORT": {
@@ -44,7 +44,11 @@
         },
         "KEEP_ALIVE_TIMEOUT": {
           "isOptional": false,
-          "defaultValue": "65000"
+          "defaultValue": "620000"
+        },
+        "BETTER_AUTH_INTERNAL_URL": {
+          "isOptional": false,
+          "defaultValue": "http://localhost:3000"
         },
         "NEXT_PUBLIC_AGPT_SERVER_URL": {
           "isOptional": false,
@@ -182,7 +186,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/hmseeb/autogpt-railway-backend:autogpt-platform-beta-v0.12.0"
+        "image": "ghcr.io/hmseeb/autogpt-railway-backend:autogpt-platform-beta-v0.12.2"
       },
       "variables": {
         "PORT": {
