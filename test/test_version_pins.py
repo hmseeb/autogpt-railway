@@ -14,7 +14,7 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TARGET = "autogpt-platform-beta-v0.12.0"
+TARGET = "autogpt-platform-beta-v0.12.2"
 REGISTRY = "ghcr.io/hmseeb/autogpt-railway-"
 
 
@@ -30,6 +30,12 @@ class VersionPinTest(unittest.TestCase):
         for name, image in ours.items():
             self.assertEqual(image, f"{REGISTRY}{name}:{TARGET}", name)
         self.assertIn(TARGET, t["$upstream"])
+
+    def test_frontend_matches_upstream_0_12_compose(self):
+        t = json.loads((ROOT / "template.json").read_text())
+        v = t["services"]["frontend"]["variables"]
+        self.assertEqual(v["KEEP_ALIVE_TIMEOUT"], "620000")
+        self.assertEqual(v["BETTER_AUTH_INTERNAL_URL"], "http://localhost:3000")
 
     def test_docs_name_only_target(self):
         for doc in ("README.md", "TEMPLATE_OVERVIEW.md"):

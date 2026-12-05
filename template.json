@@ -1,6 +1,6 @@
 {
   "$name": "AutoGPT Platform",
-  "$upstream": "Significant-Gravitas/AutoGPT @ autogpt-platform-beta-v0.12.0 (2026-11-19)",
+  "$upstream": "Significant-Gravitas/AutoGPT @ autogpt-platform-beta-v0.12.2 (2026-12-02)",
   "$license_note": "autogpt_platform/ is PolyForm Shield. Railway staff ruling 2026-08-08: fine to template while a self-hosted option exists; an owner takedown request unpublishes the template, no account strike. Business risk accepted.",
   "$topology_note": "5 services instead of upstream's 16. All ten backend processes run in one container as the same 8 per-service commands upstream compose runs, launched by boot/backend-boot.sh in one container (the `app` monolith deadlocks on Linux: fork-with-threads); every *_HOST defaults to localhost so colocation is zero-config, and the workspace volume (which multiple backend processes write) cannot be shared across Railway services anyway. clamav is skipped via CLAMAV_SERVICE_ENABLED=false (official flag, default true). falkordb/graphiti is skipped: rollout is gated on a LaunchDarkly flag self-host deploys never see.",
   "services": {
@@ -36,7 +36,7 @@
       "restartPolicy": "ALWAYS"
     },
     "backend": {
-      "image": "ghcr.io/hmseeb/autogpt-railway-backend:autogpt-platform-beta-v0.12.0",
+      "image": "ghcr.io/hmseeb/autogpt-railway-backend:autogpt-platform-beta-v0.12.2",
       "$note": "Overlay image: caddy muxes REST (8006) and websocket (8001) onto one $PORT because a Railway domain targets a single port and the template config rejects targetPort keys (memory: railway-template-config-limits). Boot runs prisma migrate deploy with retry (no init containers on Railway), then launches the 8 upstream service commands under a shell supervisor. Healthcheck /health is served by the REST app at root, NOT /api/health.",
       "variables": {
         "PORT": "8080",
@@ -83,7 +83,7 @@
       "restartPolicy": "ALWAYS"
     },
     "frontend": {
-      "image": "ghcr.io/hmseeb/autogpt-railway-frontend:autogpt-platform-beta-v0.12.0",
+      "image": "ghcr.io/hmseeb/autogpt-railway-frontend:autogpt-platform-beta-v0.12.2",
       "$note": "Overlay image: sentinel URLs baked into the Next.js client bundle at CI build get sed-rewritten to these runtime values at boot. Better Auth is embedded in this server and talks to postgres directly; its tables live in the platform schema created by backend migrations, so first boot may 500 on auth routes until backend migrations finish - restart policy rides it out.",
       "variables": {
         "PORT": "3000",
@@ -98,8 +98,10 @@
         "AUTH_DB_SCHEMA": "platform",
         "AUTH_REQUIRE_EMAIL_VERIFICATION": "false",
         "$AGPT_SERVER_URL_note": "server-side reads go over the public URL rather than private :8006 because the REST bind interface on v6 private is unverified; revisit if egress cost matters.",
-        "KEEP_ALIVE_TIMEOUT": "65000",
-        "$KEEP_ALIVE_TIMEOUT_note": "From upstream compose: keep idle sockets longer than proxies, avoids 'socket hang up'."
+        "KEEP_ALIVE_TIMEOUT": "620000",
+        "$KEEP_ALIVE_TIMEOUT_note": "From upstream compose: keep idle sockets longer than proxies, avoids 'socket hang up'. 0.12.1 raised it from 65000 to 620000 ms (Google LB idles at 600 s).",
+        "BETTER_AUTH_INTERNAL_URL": "http://localhost:3000",
+        "$BETTER_AUTH_INTERNAL_URL_note": "From upstream compose (0.12.2, #17339): the frontend calls its own login service here for admin session checks, server-side token mint and impersonation, instead of the public https URL. Same container, PORT 3000."
       },
       "domain": {
         "targetPortOnSource": 3000
@@ -110,13 +112,14 @@
   },
   "$deployer_prompts": "None required. LLM provider keys are added inside the app per-user (Settings > Credentials), so the template deploys with zero prompts.",
   "$source_project_note": "In the LIVE source project, cross-service RAILWAY_PUBLIC_DOMAIN references resolve EMPTY (memory: railway-cross-service-public-domain); set those five URL vars as literals there and only use the reference form in the repaired template config.",
+  "$note_bump": "2026-12-05: v0.12.0 -> v0.12.2 (releases 0.12.1 2026-11-26, 0.12.2 2026-12-02). Diffed both tags: topology identical (same 15 compose services, same poetry scripts), 3 additive migrations (20261020230000 endedAt backfill UPDATE, 20261120120000 UserOnboarding wizardWriterId/wizardWriteSeq columns, 20261128120000 ALTER TYPE AlertCause ADD VALUE SCHEDULE_SKIPPED), no new required env. New optional upstream knobs left at defaults: SERVER_KEEP_ALIVE_TIMEOUT_SECONDS=620, TRUST_ENDPOINTS_FOR_REQUESTS=[], WORKSPACE_STORAGE_DIR (same default path). Frontend gains BETTER_AUTH_INTERNAL_URL and KEEP_ALIVE_TIMEOUT 620000 to match upstream compose. Upstream rabbitmq is 4.1.4, we keep 4.1.8.",
   "$published": {
     "templateId": "e8802f8e-65e7-4308-b164-d136e341bb92",
     "code": "autogpt-platform",
     "url": "https://railway.com/deploy/autogpt-platform",
     "sourceProjectId": "7b44aad8-d23a-4d95-b744-ef9cbff695dd",
     "publishedAt": "2026-08-08",
-    "images": "ghcr.io/hmseeb/autogpt-railway-{backend,frontend}:autogpt-platform-beta-v0.12.0",
+    "images": "ghcr.io/hmseeb/autogpt-railway-{backend,frontend}:autogpt-platform-beta-v0.12.2",
     "$config_update_note": "templateUpsertConfig returns Not Authorized on this template (it came from templateGenerate). Config updates go through templateChangeSetStage(templateId, patch:{config:<full serializedConfig>}, merge:true) + templateChangeSetApply on the internal endpoint; v0.12.0 shipped that way 2026-11-26, readback identical."
   }
 }
