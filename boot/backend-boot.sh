@@ -93,7 +93,7 @@ caddy start --config /etc/caddy/Caddyfile
 
 # Marketplace skills + expert roster. Upstream compose runs this as a one-shot
 # right after migrate, with nothing waiting on it; idempotent, best effort
-# (it reads the public catalog from GitHub). Kept OUT of the pid list below,
+# (0.12.3+ reads the catalog bundled in the image; older tags fetched it from GitHub). Kept OUT of the pid list below,
 # so its normal exit does not take the long-running services down.
 if [ "${AUTOGPT_PUBLISH_SKILLS:-1}" = "1" ]; then
   (

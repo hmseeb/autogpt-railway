@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  UPSTREAM_TAG: autogpt-platform-beta-v0.12.2
+  UPSTREAM_TAG: autogpt-platform-beta-v0.12.3
   REGISTRY: ghcr.io/hmseeb
 
 concurrency:

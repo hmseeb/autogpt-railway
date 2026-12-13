@@ -14,7 +14,7 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TARGET = "autogpt-platform-beta-v0.12.2"
+TARGET = "autogpt-platform-beta-v0.12.3"
 REGISTRY = "ghcr.io/hmseeb/autogpt-railway-"
 
 
