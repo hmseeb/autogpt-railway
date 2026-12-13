@@ -11,7 +11,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/hmseeb/autogpt-railway-frontend:autogpt-platform-beta-v0.12.2"
+        "image": "ghcr.io/hmseeb/autogpt-railway-frontend:autogpt-platform-beta-v0.12.3"
       },
       "variables": {
         "PORT": {
@@ -186,7 +186,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/hmseeb/autogpt-railway-backend:autogpt-platform-beta-v0.12.2"
+        "image": "ghcr.io/hmseeb/autogpt-railway-backend:autogpt-platform-beta-v0.12.3"
       },
       "variables": {
         "PORT": {
