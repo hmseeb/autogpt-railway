@@ -13,8 +13,8 @@ import rw  # noqa: E402
 AUROMATIONS = "fc4796db-2c6c-4354-a564-d4a1d900af53"
 MY_PROJECTS = "d10da65a-297f-4ba4-8cef-2fa9bb45fdef"
 SRC = "e8802f8e-65e7-4308-b164-d136e341bb92"
-OLD = os.environ.get("OLD", "autogpt-platform-beta-v0.12.2")
-NEW = os.environ.get("NEW", "autogpt-platform-beta-v0.12.3")
+OLD = os.environ.get("OLD", "autogpt-platform-beta-v0.12.3")
+NEW = os.environ.get("NEW", "autogpt-platform-beta-v0.12.4")
 extra = json.loads(pathlib.Path(os.environ["EXTRA_VARS_FILE"]).read_text()) if os.environ.get("EXTRA_VARS_FILE") else {}
 
 cfg = rw.gql("query($id: String!){ template(id:$id){ serializedConfig } }", {"id": SRC})["template"]["serializedConfig"]

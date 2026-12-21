@@ -14,7 +14,8 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TARGET = "autogpt-platform-beta-v0.12.3"
+TARGET = "autogpt-platform-beta-v0.12.4"
+SHIP_BRANCH = "ship/autogpt-0124"
 REGISTRY = "ghcr.io/hmseeb/autogpt-railway-"
 
 
@@ -22,6 +23,22 @@ class VersionPinTest(unittest.TestCase):
     def test_workflow_builds_target(self):
         wf = (ROOT / ".github/workflows/build.yml").read_text()
         self.assertIn(f"UPSTREAM_TAG: {TARGET}\n", wf)
+
+    def test_workflow_tests_both_builds_before_pushing(self):
+        wf = (ROOT / ".github/workflows/build.yml").read_text()
+        self.assertIn(f"branches: [main, {SHIP_BRANCH}]", wf)
+        first_push = wf.find("Publish")
+        self.assertGreater(first_push, wf.find("backend.sh"))
+        self.assertGreater(first_push, wf.find("frontend.sh"))
+
+    def test_ship_publishes_only_new_paired_target_tags(self):
+        wf = (ROOT / ".github/workflows/build.yml").read_text()
+        self.assertIn(f"refs/heads/{SHIP_BRANCH}", wf)
+        ship_step = wf.split("Publish immutable", 1)[1]
+        self.assertIn("docker manifest inspect", ship_step)
+        self.assertNotIn(":latest", ship_step)
+        for name in ("backend", "frontend"):
+            self.assertIn(f"{REGISTRY}{name}:${{{{ env.UPSTREAM_TAG }}}}", ship_step)
 
     def test_template_images_on_target(self):
         t = json.loads((ROOT / "template.json").read_text())

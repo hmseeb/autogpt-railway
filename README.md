@@ -12,7 +12,7 @@ Click to deploy AutoGPT Platform (the agent builder, not the retired 2023 script
 | redis | redis:7, single node cluster mode | no, cache only |
 | rabbitmq | rabbitmq:4.1.8 | volume |
 
-The two ghcr images are thin overlays on the pinned upstream release `autogpt-platform-beta-v0.12.3`, built by CI in this repo. See `Dockerfile.backend`, `Dockerfile.frontend`, and `boot/` for exactly what they add. `template.json` is the full build sheet with rationale per choice.
+The two ghcr images are thin overlays on the pinned upstream release `autogpt-platform-beta-v0.12.4`, built by CI in this repo. See `Dockerfile.backend`, `Dockerfile.frontend`, and `boot/` for exactly what they add. `template.json` is the full build sheet with rationale per choice.
 
 ## First run
 
@@ -73,7 +73,7 @@ To enable one:
    `https://<your-frontend-domain>/auth/integrations/oauth_callback`
 3. Add the pair to the `backend` service and redeploy
 
-Every OAuth provider in `autogpt-platform-beta-v0.12.3`:
+Every OAuth provider in `autogpt-platform-beta-v0.12.4`:
 
 | Provider | Variables |
 |---|---|
@@ -123,6 +123,6 @@ While you are there, point `FRONTEND_BASE_URL` on the backend and `BETTER_AUTH_U
 
 ## Regenerating
 
-Contract tests in `test/` run in CI before any image is pushed. To bump the upstream version: change `UPSTREAM_TAG` in `.github/workflows/build.yml` and the two image tags in `template.json`, push, wait for green, then redeploy services.
+Contract tests in `test/` run in CI before any image is pushed. To bump the upstream version: change `UPSTREAM_TAG` in `.github/workflows/build.yml` and the two image tags in `template.json`, push a `ship/` branch, wait for green (the ship run publishes only new immutable target tags after both contract tests pass, never `latest`), then redeploy services.
 
 If the bump fails on the OAuth provider check, upstream added or removed an integration. Run `python3 test/oauth-providers.py --upstream ./upstream` and update the readme table to match; that is the intended workflow, not a reason to skip the check.
